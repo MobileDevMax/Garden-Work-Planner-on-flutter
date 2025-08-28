@@ -1,0 +1,128 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(GardenPlanner());
+
+class GardenPlanner extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Garden Work Planner',
+      theme: ThemeData(
+        primarySwatch: Colors.green,
+      ),
+      home: TaskListScreen(),
+    );
+  }
+}
+
+class Task {
+  String title;
+  bool isDone;
+
+  Task({required this.title, this.isDone = false});
+}
+
+class TaskListScreen extends StatefulWidget {
+  @override
+  _TaskListScreenState createState() => _TaskListScreenState();
+}
+
+class _TaskListScreenState extends State<TaskListScreen> {
+  List<Task> tasks = [];
+
+  void _addTask(String title) {
+    setState(() {
+      tasks.add(Task(title: title));
+    });
+  }
+
+  void _toggleTask(int index) {
+    setState(() {
+      tasks[index].isDone = !tasks[index].isDone;
+    });
+  }
+
+  void _deleteTask(int index) {
+    setState(() {
+      tasks.removeAt(index);
+    });
+  }
+
+  void _showAddTaskDialog() {
+    String newTaskTitle = '';
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text('Add a Task'),
+          content: TextField(
+            autofocus: true,
+            decoration: InputDecoration(hintText: 'Task description'),
+            onChanged: (value) {
+              newTaskTitle = value;
+            },
+          ),
+          actions: [
+            TextButton(
+              child: Text('Cancel'),
+              onPressed: () => Navigator.of(context).pop(),
+            ),
+            ElevatedButton(
+              child: Text('Add'),
+              onPressed: () {
+                if (newTaskTitle.trim().isNotEmpty) {
+                  _addTask(newTaskTitle.trim());
+                }
+                Navigator.of(context).pop();
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildTaskItem(BuildContext context, int index) {
+    final task = tasks[index];
+
+    return ListTile(
+      leading: Checkbox(
+        value: task.isDone,
+        onChanged: (value) {
+          _toggleTask(index);
+        },
+      ),
+      title: Text(
+        task.title,
+        style: TextStyle(
+          decoration: task.isDone ? TextDecoration.lineThrough : null,
+        ),
+      ),
+      trailing: IconButton(
+        icon: Icon(Icons.delete),
+        onPressed: () => _deleteTask(index),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Garden Work Planner'),
+      ),
+      body: tasks.isEmpty
+          ? Center(child: Text('No tasks. Add a new one!'))
+          : ListView.builder(
+              itemCount: tasks.length,
+              itemBuilder: _buildTaskItem,
+            ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _showAddTaskDialog,
+        child: Icon(Icons.add),
+        tooltip: 'Add Task',
+      ),
+    );
+  }
+}
